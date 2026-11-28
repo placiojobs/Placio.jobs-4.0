@@ -56,6 +56,9 @@ export function toggleSaved(id) {
   return !was;
 }
 
+/** Replace the whole saved list (used by Clear all / Undo). */
+export function setSavedIds(ids) { write(SAVED, (Array.isArray(ids) ? ids : []).filter(okId).slice(0, MAX_SAVED)); }
+
 // ── Recently viewed ──
 export const getRecentlyViewed = () =>
   read(VIEWED, []).filter((e) => e && okId(e.jobId) && typeof e.slug === "string" && typeof e.title === "string");

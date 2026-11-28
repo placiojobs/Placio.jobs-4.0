@@ -94,6 +94,5 @@
   main { padding-top: 0; }
 }
 
-/* Browse Jobs results: 1 col mobile, 2 tablet, 3 laptop, 4 wide desktop */
+/* Browse Jobs results: 1 col mobile, 2 tablet, 3 desktop (the filter sidebar leaves too little width for 4) */
 @media (min-width: 1024px) { #results .grid-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1440px) { #results .grid-jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
