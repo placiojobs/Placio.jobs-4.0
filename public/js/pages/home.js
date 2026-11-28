@@ -71,7 +71,7 @@ if (viewed.length || searches.length) {
   const sec = $("#continue");
   sec.hidden = false;
   sec.innerHTML = `<h2 class="h-section">Continue Exploring</h2>
-    ${searches.length ? `<div class="pill-row">${searches.map((s) => `<a class="pill" href="${esc(s.href)}">${esc(s.filtersLabel || s.query || "Search")}</a>`).join("")}</div>` : ""}
+    ${searches.length ? `<div class="pill-row">${searches.map((s) => { const full = String(s.filtersLabel || s.query || "Search"); const parts = full.split(/,\s*/); const short = parts.length > 2 ? `${parts.slice(0, 2).join(", ")} +${parts.length - 2} more` : full; return `<a class="pill pill--recent" href="${esc(s.href)}" title="${esc(full)}">${esc(short)}</a>`; }).join("")}</div>` : ""}
     ${viewed.length ? `<div class="rec-grid" style="margin-top:1rem">${viewed.map((v) => `<a class="rec-card" href="/jobs/${esc(v.slug)}"><b>${esc(v.title)}</b><span>${esc(v.company)}</span></a>`).join("")}</div>` : ""}`;
 }
 

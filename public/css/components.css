@@ -975,3 +975,6 @@ html.dark .pv-lead{color:#CBD5E1}
   body:has(.browse) .nav__inner { max-width: 86rem; }
   body:has(.browse) .browse { grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; }
 }
+
+/* Continue exploring: keep a saved search on one line, even when it lists many filters */
+.pill--recent { max-width: min(100%, 26rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
