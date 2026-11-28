@@ -232,11 +232,24 @@ function dropdownify() {
     panel.className = "fdrop__panel";
     [...host.children].forEach((c) => { if (c !== trigger && c !== trigger.parentElement) panel.appendChild(c); });
     host.appendChild(panel);
+    const badge = document.createElement("span"); badge.className = "fbadge";
+    const clr = trigger.querySelector(".multi__clear"); clr ? trigger.insertBefore(badge, clr) : trigger.appendChild(badge);
+    const upd = () => {
+      let n = 0; const c = host.querySelector(".multi__clear");
+      if (c && !c.hidden) n = parseInt(c.textContent, 10) || 0;
+      else if (host.id === "f-exp") n = host.querySelectorAll('.exp-chip[aria-pressed="true"]').length;
+      if (badge.textContent !== (n ? String(n) : "")) badge.textContent = n ? String(n) : "";
+      if (host.classList.contains("has-sel") !== n > 0) host.classList.toggle("has-sel", n > 0);
+    };
+    new MutationObserver(upd).observe(host, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "aria-pressed"] });
+    upd();
     trigger.setAttribute("role", "button"); trigger.setAttribute("tabindex", "0"); trigger.setAttribute("aria-expanded", "false");
     const toggle = (open) => { host.classList.toggle("is-open", open); trigger.setAttribute("aria-expanded", String(open)); };
     trigger.addEventListener("click", (e) => { if (e.target.closest(".multi__clear")) return; const o = !host.classList.contains("is-open"); hosts.forEach((h) => h.classList.remove("is-open")); toggle(o); });
     trigger.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trigger.click(); } });
   });
+  const bar = document.querySelector(".filters__body");
+  if (bar && !document.getElementById("clear-bar")) { const cb = document.createElement("button"); cb.type = "button"; cb.id = "clear-bar"; cb.className = "clear-bar"; cb.textContent = "Clear Filters"; cb.addEventListener("click", () => document.getElementById("clear-sheet").click()); bar.appendChild(cb); }
   document.addEventListener("click", (e) => { if (!e.target.closest(".fdrop")) hosts.forEach((h) => { h.classList.remove("is-open"); h.querySelector("[aria-expanded]")?.setAttribute("aria-expanded", "false"); }); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") hosts.forEach((h) => h.classList.remove("is-open")); });
 }

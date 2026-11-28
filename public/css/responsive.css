@@ -112,3 +112,25 @@
   #results .grid-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1280px) { #results .grid-jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Browse + Saved job cards, as in the design: title, company, one line of details, tag, View & Apply, bookmark only */
+#results .job-card .avatar, #saved .job-card .avatar, #results .job-card__salary, #saved .job-card__salary,
+#results .job-card__foot > :not(.job-card__cta), #saved .job-card__foot > :not(.job-card__cta),
+#results .job-card__actions > :not([data-save]), #saved .job-card__actions > :not([data-save]),
+#results .job-card__meta svg, #saved .job-card__meta svg { display: none !important; }
+#results .job-card__meta, #saved .job-card__meta { gap: 0; margin-top: .35rem; font-size: .85rem; }
+#results .job-card__meta span + span::before, #saved .job-card__meta span + span::before { content: "\00B7"; margin: 0 .45rem; color: var(--text-faint); }
+#results .job-card__dept, #saved .job-card__dept { display: inline-block; align-self: flex-start; margin-top: .6rem; padding: 3px 10px; border-radius: 999px; background: #F1F5F9; color: #0F172A; font-size: .72rem; font-weight: 600; letter-spacing: .02em; }
+html.dark #results .job-card__dept, html.dark #saved .job-card__dept { background: rgba(241,245,249,.1); color: #F1F5F9; }
+#results .job-card__actions .act-btn, #saved .job-card__actions .act-btn { border: 0; background: transparent; box-shadow: none; width: 32px; height: 32px; }
+#results .job-card__actions .act-btn[aria-pressed="true"] svg, #saved .job-card__actions .act-btn[aria-pressed="true"] svg { fill: var(--accent); color: var(--accent); }
+.fbadge:empty { display: none; }
+.fbadge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #fff; color: #0F172A; font-size: .72rem; font-weight: 700; }
+.clear-bar { display: none; }
+@media (min-width: 1024px) {
+  .fdrop.has-sel > .multi__head, .fdrop.has-sel > .field__label { background: #0F172A; border-color: #0F172A; color: #fff; }
+  .fdrop.has-sel > .multi__head .field__label { color: #fff; }
+  .fdrop .multi__clear { display: none; }
+  .clear-bar { display: inline-flex; margin-left: auto; min-height: 40px; align-items: center; padding: 0 .4rem; background: none; border: 0; color: var(--text-secondary); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .clear-bar:hover { color: var(--accent); }
+}
