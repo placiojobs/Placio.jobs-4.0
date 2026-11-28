@@ -76,7 +76,7 @@ export function makeEntry(v) {
     normalizedDept: dept.toLowerCase(),
     // Description is deliberately NOT searchable: shipping it would multiply the download size.
     searchableText: [title, company, location, dept, skills].filter(Boolean).join(" ").toLowerCase(),
-    normalizedSkills: skills ? skills.split(/[,;/]/).map((s) => s.trim().toLowerCase()).filter(Boolean) : [],
+    normalizedSkills: skills ? skills.split(/[,;/]|#(?=\s|$)/).map((s) => s.trim().toLowerCase()).filter(Boolean) : [],
   };
 }
 
