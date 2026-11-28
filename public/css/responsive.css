@@ -93,3 +93,7 @@
   .nav, .footer, .consent, .to-top, .sticky-apply, .job-actions, .job-apply, .toast, .hero__orbs { display: none !important; }
   main { padding-top: 0; }
 }
+
+/* Browse Jobs results: 1 col mobile, 2 tablet, 3 laptop, 4 wide desktop */
+@media (min-width: 1024px) { #results .grid-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1440px) { #results .grid-jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
