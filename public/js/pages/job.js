@@ -44,7 +44,7 @@ function applyButton(link, cls = "", company = "") {
 function render(raw) {
   // old documents may contain "—" / "N/A" placeholders: treat them as blank
   const job = { ...raw, salary: clean(raw.salary), type: clean(raw.type), exp: cleanExperienceText(clean(raw.exp)), location: clean(raw.location), dept: clean(raw.dept), skillSet: clean(raw.skillSet), desc: raw.desc ? String(raw.desc).trim() : "" };
-  const skills = job.skillSet ? job.skillSet.split(/[,;/]/).map((s) => s.trim()).filter(Boolean) : [];
+  const skills = job.skillSet ? job.skillSet.split(/[,;/]|#(?=\s|$)/).map((s) => s.trim()).filter(Boolean) : [];
   const meta = [
     job.location && `<span>${icons.pin}${esc(job.location)}</span>`,
     job.exp && `<span>${icons.compass}${esc(job.exp)} experience</span>`,
