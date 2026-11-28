@@ -17,12 +17,12 @@
   color-scheme: light;
 
   /* raw palette */
-  --espresso: #1C1917;
+  --espresso: #0F172A;
   --mocha: #3b2a20;
   --cocoa: #5a4333;
-  --charcoal: #1C1917;
-  --ivory: #F7F5F0;
-  --cream: #EFECE5;
+  --charcoal: #0F172A;
+  --ivory: #F8FAFC;
+  --cream: #F1F5F9;
   --champagne: #c9b48a;
   --bronze: #80603a;
 
@@ -32,21 +32,21 @@
   --surface-elevated: #ffffff;
   --surface-sunken: var(--cream);
   --text-primary: var(--espresso);
-  --text-secondary: #57534E;
-  --text-faint: #6B6560;
-  --border: #E6E0D6;
-  --border-strong: #D3CBBE;
-  --accent-primary: #0F766E;    /* the one site accent: links, highlights, focus */
-  --accent-hover: #115E59;
-  --accent-tint: #F0FDFA;
-  --accent-tint-border: #CCFBF1;
+  --text-secondary: #475569;
+  --text-faint: #64748B;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --accent-primary: #2563EB;    /* the one site accent: links, highlights, focus */
+  --accent-hover: #1D4ED8;
+  --accent-tint: #EFF6FF;
+  --accent-tint-border: #BFDBFE;
   --accent: var(--accent-primary);
   --accent-strong: var(--accent-hover);
-  --accent-soft: rgba(15, 118, 110, 0.10);
-  --accent-glow: rgba(15, 118, 110, 0.35);
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-glow: rgba(37, 99, 235, 0.35);
   --on-solid: var(--ivory);           /* text on the dark primary button */
   --solid: var(--espresso);           /* primary button background */
-  --solid-hover: #3A3531;
+  --solid-hover: #1E293B;
   --success: #3d7152;
   --warning: #86622a;
   --error: #a24a44;
@@ -84,14 +84,14 @@ html.dark {
   --text-faint: #8B909A;
   --border: rgba(243, 244, 246, 0.10);
   --border-strong: rgba(243, 244, 246, 0.18);
-  --accent-primary: #2DD4BF;
-  --accent-hover: #5EEAD4;
-  --accent-tint: rgba(45, 212, 191, 0.12);
-  --accent-tint-border: rgba(45, 212, 191, 0.25);
+  --accent-primary: #60A5FA;
+  --accent-hover: #93C5FD;
+  --accent-tint: rgba(96, 165, 250, 0.12);
+  --accent-tint-border: rgba(96, 165, 250, 0.25);
   --accent: var(--accent-primary);
   --accent-strong: var(--accent-hover);
-  --accent-soft: rgba(45, 212, 191, 0.14);
-  --accent-glow: rgba(45, 212, 191, 0.40);
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-glow: rgba(96, 165, 250, 0.40);
   --on-solid: #141517;
   --solid: #F3F4F6;
   --solid-hover: #ffffff;
