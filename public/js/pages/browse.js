@@ -6,7 +6,8 @@
  *   data (index download/cache) ... indexLoader.js
  * All filtering is local once the index is loaded: changing a filter makes ZERO network requests.
  */
-import { MAJOR_DEPARTMENTS, MAJOR_LOCATIONS, EXPERIENCE_TOKENS, SORT_OPTIONS, PAGE_SIZE } from "../site-config.js";
+import { MAJOR_DEPARTMENTS, MAJOR_LOCATIONS, EXPERIENCE_TOKENS, SORT_OPTIONS, PAGE_SIZE, JOB_TYPES } from "../site-config.js";
+const modeLabel = (v) => (v === "WFO" ? "On-site" : v);
 import { applyLegacyParams, paramsToSearch, describeFilters } from "../url.js";
 import { filterEntries, countBy } from "../jobsFilter.js";
 import { loadIndex } from "../indexLoader.js";
@@ -24,7 +25,7 @@ let params = applyLegacyParams(new URLSearchParams(location.search)).params;
 let entries = null;
 let results = [];
 let shown = 0;
-let searchBox, fDept, fLoc, fCompany, fExp;
+let searchBox, fDept, fLoc, fMode, fCompany, fExp;
 
 const resultsEl = $("#results");
 const moreEl = $("#more");
@@ -42,7 +43,7 @@ function syncUrl() {
 }
 
 function hasFilters(p = params) {
-  return Boolean(p.search || p.dept?.length || p.location?.length || p.company?.length || p.exp?.length);
+  return Boolean(p.search || p.dept?.length || p.location?.length || p.company?.length || p.mode?.length || p.exp?.length);
 }
 
 function setParams(patch, { remember = true } = {}) {
@@ -61,6 +62,7 @@ function renderChips() {
     ...(params.search ? [{ k: "search", label: `“${params.search}”` }] : []),
     ...(params.dept || []).map((v) => ({ k: "dept", v, label: deptLabel(v) })),
     ...(params.location || []).map((v) => ({ k: "location", v, label: v })),
+    ...(params.mode || []).map((v) => ({ k: "mode", v, label: modeLabel(v) })),
     ...(params.company || []).map((v) => ({ k: "company", v, label: v })),
     ...(params.exp || []).map((v) => ({ k: "exp", v, label: `Exp ${v}` })),
   ];
@@ -100,6 +102,7 @@ function apply() {
   searchBox?.setValue(params.search || "");
   fDept?.setSelected(params.dept || []);
   fLoc?.setSelected(params.location || []);
+  fMode?.setSelected(params.mode || []);
   fCompany?.setSelected(params.company || []);
   fExp?.setSelected(params.exp || []);
   $("#sort").value = params.sort || "latest";
@@ -142,7 +145,18 @@ function setSheet(open) {
   lockScroll(open && !matchMedia("(min-width:1024px)").matches);
   if (open) sheet.querySelector("input")?.focus({ preventScroll: true });
 }
-$("#open-filters").addEventListener("click", () => setSheet(true));
+$("#open-filters").addEventListener("click", () => { openSheetFor(null); });
+function openSheetFor(hostId) {
+  sheet.querySelectorAll(".filters__body > div").forEach((d) => d.classList.toggle("is-only", d.id === hostId));
+  sheet.classList.toggle("is-single", Boolean(hostId));
+  const lab = hostId ? document.querySelector(`.mchip[data-f="${hostId}"]`)?.dataset.label : "Filters";
+  sheet.querySelector(".filters__head h2").textContent = lab || "Filters";
+  setSheet(true);
+}
+$("#mfilters").addEventListener("click", (e) => {
+  if (e.target.closest("#m-clear")) return clearAll();
+  const b = e.target.closest(".mchip[data-f]"); if (b) openSheetFor(b.dataset.f);
+});
 $("#close-filters").addEventListener("click", () => setSheet(false));
 $("#show-results").addEventListener("click", () => setSheet(false));
 backdrop.addEventListener("click", () => setSheet(false));
@@ -209,6 +223,8 @@ async function init() {
   });
   fDept = createMultiSelect($("#f-dept"), { label: "Department", labelFn: deptLabel, options: deptOptions, counts: deptCounts, selected: params.dept, onChange: (v) => setParams({ dept: v }) });
   fLoc = createMultiSelect($("#f-loc"), { label: "Location", options: locOptions, counts: locCounts, selected: params.location, onChange: (v) => setParams({ location: v }) });
+  const modeCounts = countBy(entries, "type");
+  fMode = createMultiSelect($("#f-mode"), { label: "Work Mode", labelFn: modeLabel, options: JOB_TYPES, counts: modeCounts, selected: params.mode, onChange: (v) => setParams({ mode: v }) });
   if (companyOptions.length) fCompany = createMultiSelect($("#f-company"), { label: "Company", options: companyOptions, counts: coCounts, selected: params.company, onChange: (v) => setParams({ company: v }) });
   fExp = createExperienceField($("#f-exp"), { tokens: EXPERIENCE_TOKENS, selected: params.exp, onChange: (v) => setParams({ exp: v }) });
   dropdownify();
@@ -223,7 +239,7 @@ async function init() {
 // Desktop (≥1024px): the four filters sit in a bar above the results; each opens as a dropdown panel.
 // On mobile the same markup stays inside the bottom sheet (the panel wrapper has no visual effect there).
 function dropdownify() {
-  const hosts = ["#f-dept", "#f-loc", "#f-company", "#f-exp"].map((s) => document.querySelector(s)).filter((h) => h && h.children.length);
+  const hosts = ["#f-dept", "#f-loc", "#f-mode", "#f-company", "#f-exp"].map((s) => document.querySelector(s)).filter((h) => h && h.children.length);
   hosts.forEach((host) => {
     const trigger = host.querySelector(".multi__head, .field__label");
     if (!trigger) return;
@@ -240,6 +256,9 @@ function dropdownify() {
       else if (host.id === "f-exp") n = host.querySelectorAll('.exp-chip[aria-pressed="true"]').length;
       if (badge.textContent !== (n ? String(n) : "")) badge.textContent = n ? String(n) : "";
       if (host.classList.contains("has-sel") !== n > 0) host.classList.toggle("has-sel", n > 0);
+      const mc = document.querySelector(`.mchip[data-f="${host.id}"]`);
+      if (mc) { mc.classList.toggle("has-sel", n > 0); const mb = mc.querySelector(".fbadge"); if (mb && mb.textContent !== (n ? String(n) : "")) mb.textContent = n ? String(n) : ""; }
+      const any = document.querySelector(".mchip.has-sel"); const mcl = document.getElementById("m-clear"); if (mcl) mcl.hidden = !any;
     };
     new MutationObserver(upd).observe(host, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "aria-pressed"] });
     upd();

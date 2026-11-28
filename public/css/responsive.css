@@ -134,3 +134,20 @@ html.dark #results .job-card__dept, html.dark #saved .job-card__dept { backgroun
   .clear-bar { display: inline-flex; margin-left: auto; min-height: 40px; align-items: center; padding: 0 .4rem; background: none; border: 0; color: var(--text-secondary); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .clear-bar:hover { color: var(--accent); }
 }
+
+/* Mobile Browse: filter chip strip + one-filter bottom sheet (matches the design) */
+.mfilters { display: flex; gap: .5rem; overflow-x: auto; padding: .25rem 0 .75rem; margin-bottom: .25rem; scrollbar-width: none; }
+.mfilters::-webkit-scrollbar { display: none; }
+.mchip { flex: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .95rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-primary); font: 600 .9rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.mchip::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); opacity: .6; }
+.mchip--clear::after { display: none; }
+.mchip--clear { color: var(--text-secondary); }
+.mchip.has-sel { background: #0F172A; border-color: #0F172A; color: #fff; }
+.mchip[hidden] { display: none; }
+@media (max-width: 1023px) {
+  .toolbar__filters-btn { display: none !important; }
+  .filters.is-single .filters__body > div:not(.is-only) { display: none; }
+  .filters.is-single .filters__body .field__label { display: none; }
+  .filters.is-single .filters__foot #clear-sheet { flex: 1; }
+}
+@media (min-width: 1024px) { .mfilters { display: none; } }

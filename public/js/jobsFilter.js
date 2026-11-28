@@ -28,6 +28,10 @@ export function filterEntries(entries, params = {}) {
   pick(params.dept, "normalizedDept");
   pick(params.location, "normalizedLocation");
   pick(params.company, "normalizedCompany");
+  if (params.mode && params.mode.length) { // work mode = the job's Type field (WFO / Hybrid / Remote)
+    const wanted = new Set(params.mode.map((v) => v.toLowerCase()));
+    out = out.filter((e) => wanted.has(String(e.type || "").toLowerCase()));
+  }
 
   if (params.exp && params.exp.length) {
     out = out.filter((e) =>
