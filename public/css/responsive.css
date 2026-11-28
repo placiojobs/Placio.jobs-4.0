@@ -304,3 +304,9 @@ body[data-home] #latest .job-card__link { padding: 1rem; }
   .container.about > .ab-story { grid-column: 1 / 4; }
   .container.about > section[aria-labelledby="ab-how"] { grid-column: 4 / 9; }
 }
+
+/* Admin pages: the department quick-links bar is for visitors and was
+   overlapping the admin tabs (the fixed nav grows taller than the admin
+   page's top padding allows for). Hide it in the admin area. */
+body:has(main.admin) .subnav,
+body:has(.admin-center) .subnav { display: none; }
