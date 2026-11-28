@@ -211,11 +211,34 @@ async function init() {
   fLoc = createMultiSelect($("#f-loc"), { label: "Location", options: locOptions, counts: locCounts, selected: params.location, onChange: (v) => setParams({ location: v }) });
   if (companyOptions.length) fCompany = createMultiSelect($("#f-company"), { label: "Company", options: companyOptions, counts: coCounts, selected: params.company, onChange: (v) => setParams({ company: v }) });
   fExp = createExperienceField($("#f-exp"), { tokens: EXPERIENCE_TOKENS, selected: params.exp, onChange: (v) => setParams({ exp: v }) });
+  dropdownify();
 
   $("#results-wrap").setAttribute("aria-busy", "false");
   if (applyLegacyParams(new URLSearchParams(location.search)).wasLegacy) syncUrl(); // upgrade old ?q= / ?filter= links
   apply();
   if (hasFilters()) recordSearch({ query: params.search || "", filtersLabel: describeFilters(params), href: `/jobs?${paramsToSearch(params).toString()}` });
+}
+
+
+// Desktop (≥1024px): the four filters sit in a bar above the results; each opens as a dropdown panel.
+// On mobile the same markup stays inside the bottom sheet (the panel wrapper has no visual effect there).
+function dropdownify() {
+  const hosts = ["#f-dept", "#f-loc", "#f-company", "#f-exp"].map((s) => document.querySelector(s)).filter((h) => h && h.children.length);
+  hosts.forEach((host) => {
+    const trigger = host.querySelector(".multi__head, .field__label");
+    if (!trigger) return;
+    host.classList.add("fdrop");
+    const panel = document.createElement("div");
+    panel.className = "fdrop__panel";
+    [...host.children].forEach((c) => { if (c !== trigger && c !== trigger.parentElement) panel.appendChild(c); });
+    host.appendChild(panel);
+    trigger.setAttribute("role", "button"); trigger.setAttribute("tabindex", "0"); trigger.setAttribute("aria-expanded", "false");
+    const toggle = (open) => { host.classList.toggle("is-open", open); trigger.setAttribute("aria-expanded", String(open)); };
+    trigger.addEventListener("click", (e) => { if (e.target.closest(".multi__clear")) return; const o = !host.classList.contains("is-open"); hosts.forEach((h) => h.classList.remove("is-open")); toggle(o); });
+    trigger.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trigger.click(); } });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".fdrop")) hosts.forEach((h) => { h.classList.remove("is-open"); h.querySelector("[aria-expanded]")?.setAttribute("aria-expanded", "false"); }); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") hosts.forEach((h) => h.classList.remove("is-open")); });
 }
 
 renderChips();
