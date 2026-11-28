@@ -28,6 +28,7 @@ export function paramsToSearch(p) {
   if (p.dept?.length) sp.set("dept", p.dept.join(","));
   if (p.location?.length) sp.set("location", p.location.join(","));
   if (p.company?.length) sp.set("company", p.company.join(","));
+  if (p.mode?.length) sp.set("mode", p.mode.join(","));
   if (p.exp?.length) sp.set("exp", p.exp.join(","));
   if (p.sort && p.sort !== "latest") sp.set("sort", p.sort);
   return sp;
@@ -44,6 +45,7 @@ export function searchToParams(sp) {
     dept: list("dept"),
     location: list("location"),
     company: list("company"),
+    mode: list("mode"),
     exp: list("exp"),
     sort: SORTS.has(sort) ? sort : "latest",
   };
@@ -79,6 +81,7 @@ export function describeFilters(p) {
   if (p.search) bits.push(`"${p.search}"`);
   if (p.dept?.length) bits.push(p.dept.join(", "));
   if (p.location?.length) bits.push(p.location.join(", "));
+  if (p.mode?.length) bits.push(p.mode.join(", "));
   if (p.exp?.length) bits.push(p.exp.join(", "));
   return bits.join(" · ") || "All jobs";
 }

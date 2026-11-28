@@ -26,11 +26,10 @@ function navHtml() {
     <div class="nav__links">${links}</div>
     <div class="nav__actions">
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
-      <a class="btn btn--outline btn--sm nav__cta" href="/contact">Contact Us</a>
       <button class="icon-btn burger-btn" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>
     </div></div>
     <div class="subnav" role="navigation" aria-label="Departments"><div class="subnav__inner">${sub}</div></div></nav>
-  <div class="menu" id="menu"><div class="menu__panel" role="dialog" aria-label="Menu">${menu}<a class="menu__link" href="/contact">Contact Us</a></div></div>`;
+  <div class="menu" id="menu"><div class="menu__panel" role="dialog" aria-label="Menu">${menu}</div></div>`;
 }
 
 function footerHtml() {

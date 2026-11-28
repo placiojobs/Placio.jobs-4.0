@@ -39,7 +39,7 @@ export const FIREBASE_CONFIG = {
 export const ANALYTICS = { gaId: "G-SBMSLDDXC8" };
 
 /** Browse Jobs: results shown per "Load more" step. */
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 48;
 
 export const FEATURES = {
   /** Publish the job index as ONE gzipped file in Firebase Storage (CDN-cacheable, no per-document Firestore reads).
@@ -61,7 +61,6 @@ export const NAV_LINKS = [
   { href: "/departments/software-it", match: "/departments", label: "Departments" }, // opens the biggest department; the strip at the top switches
   { href: "/saved-jobs", label: "Saved Jobs" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export const FOOTER_LINKS = {
@@ -70,7 +69,6 @@ export const FOOTER_LINKS = {
     { href: "/departments/software-it", label: "Departments" },
     { href: "/saved-jobs", label: "Saved Jobs" },
     { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
   ],
   legal: [
     { href: "/privacy", label: "Privacy Policy" },

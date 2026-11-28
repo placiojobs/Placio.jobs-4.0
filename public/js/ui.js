@@ -27,7 +27,7 @@ export const jobShareUrl = (slug) => `${siteOrigin(SITE.url)}/jobs/${slug}`;
 
 export function saveButtonHtml(jobId) {
   const on = isSaved(jobId);
-  return `<button type="button" class="act-btn" data-save="${esc(jobId)}" aria-pressed="${on}" aria-label="${on ? "Remove from saved jobs" : "Save job"}" title="${on ? "Saved" : "Save"}">${icons.star}</button>`;
+  return `<button type="button" class="act-btn" data-save="${esc(jobId)}" aria-pressed="${on}" aria-label="${on ? "Remove from saved jobs" : "Save job"}" title="${on ? "Saved" : "Save"}">${icons.bookmark}</button>`;
 }
 export function shareButtonHtml(job) {
   return `<button type="button" class="act-btn" data-share="${esc(job.slug)}" data-title="${esc(job.title)}" data-company="${esc(job.company)}" aria-label="Share job" title="Share">${icons.share}</button>`;

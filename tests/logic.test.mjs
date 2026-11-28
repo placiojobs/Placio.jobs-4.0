@@ -150,7 +150,7 @@ test("slug: id survives title edits", () => {
 
 test("url: round trip, caps, legacy links, junk sort", () => {
   const p = { search: "react", dept: ["Software"], location: ["Pune", "Mumbai"], exp: ["Fresher", "1"], sort: "companyAsc" };
-  assert.deepEqual(searchToParams(paramsToSearch(p)), { ...p, company: undefined });
+  assert.deepEqual(searchToParams(paramsToSearch(p)), { ...p, company: undefined, mode: undefined });
   const junk = searchToParams(new URLSearchParams("sort=DROP%20TABLE&search=" + "a".repeat(500) + "&dept=" + "x,".repeat(200)));
   assert.equal(junk.sort, "latest");
   assert.equal(junk.search.length, 200);
@@ -334,4 +334,13 @@ test("every configured department (except Other) belongs to a department page or
   const covered = new Set([...DEPARTMENT_PAGES, ...DEPARTMENT_MORE].flatMap((g) => g.depts));
   const missing = MAJOR_DEPARTMENTS.filter((d) => d !== "Other" && !covered.has(d));
   assert.deepEqual(missing, [], "add these to DEPARTMENT_PAGES / DEPARTMENT_MORE in site-config.js: " + missing.join(", "));
+});
+
+test("work mode filter: matches the job's Type, case-insensitively, and combines with other filters", () => {
+  const mk = (id, type, location) => ({ jobId: id, title: "T", company: "C", dept: "Sales", location, type, searchableText: "t c", normalizedDept: "sales", normalizedLocation: location.toLowerCase(), normalizedCompany: "c", experienceMin: 0, experienceMax: 2, isFresher: false, createdAt: 1 });
+  const all = [mk("1", "Hybrid", "Pune"), mk("2", "Remote", "Pune"), mk("3", "WFO", "Delhi"), mk("4", "", "Pune")];
+  assert.deepEqual(filterEntries(all, { mode: ["hybrid"] }).map((e) => e.jobId), ["1"]);
+  assert.deepEqual(filterEntries(all, { mode: ["Remote", "WFO"] }).map((e) => e.jobId).sort(), ["2", "3"]);
+  assert.deepEqual(filterEntries(all, { mode: ["Remote"], location: ["Pune"] }).map((e) => e.jobId), ["2"]);
+  assert.equal(filterEntries(all, {}).length, 4);
 });

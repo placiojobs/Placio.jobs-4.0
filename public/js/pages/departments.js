@@ -23,17 +23,23 @@ function renderPage(meta) {
   cta.href = buildJobsHref({ dept: dp.active });
   cta.innerHTML = `See all ${num(dp.total)}<span class="lg"> ${esc(page.title)}</span> jobs`;
   sum.innerHTML = `<b>${num(dp.total)}</b> jobs across <b>${dp.active.length}</b> specialisation${dp.active.length === 1 ? "" : "s"}. <a href="${esc(buildJobsHref({ dept: dp.active }))}">See all ${esc(page.title)} jobs</a>`;
-  const head = `<thead><tr><th scope="col">Specialisation</th><th scope="col">Total Openings</th>${dp.cities.map((c, k) => `<th scope="col" data-k="${k}"><span class="city-dot city-${k}" aria-hidden="true"></span>${esc(c)}</th>`).join("")}</tr></thead>`;
+  const head = `<thead><tr><th scope="col" data-sort="name">Specialisation</th><th scope="col" data-sort="total">Total Openings</th>${dp.cities.map((c, k) => `<th scope="col" data-k="${k}" data-sort="${k}"><span class="city-dot city-${k}" aria-hidden="true"></span>${esc(c)}</th>`).join("")}<th scope="col" data-sort="other">Other cities</th></tr></thead>`;
+  const nC0 = dp.cities.length;
+  const rowSum = (r) => dp.cities.reduce((a, _, k) => a + (dp.counts[r * nC0 + k] || 0), 0);
+  const otherN = (r) => Math.max(0, (dp.subTotals[r] || 0) - rowSum(r));
+  const topK = dp.subs.map((_, r) => { let best = 0, bk = -1; for (let k = 0; k < nC0; k++) { const n = dp.counts[r * nC0 + k] || 0; if (n > best) { best = n; bk = k; } } return bk; });
   const body = dp.subs.map((d, r) => {
     const cells = dp.cities.map((c, k) => {
       const n = dp.counts[r * dp.cities.length + k] || 0;
-      return n ? `<td data-k="${k}"><a class="cell" data-r="${r}" data-k="${k}" href="${esc(buildJobsHref({ dept: [d], location: [c] }))}" aria-label="${esc(label(d))} in ${esc(c)}: ${n} jobs"><span class="count city-${k}">${n}</span></a></td>` : `<td class="zero" data-k="${k}" aria-label="none">–</td>`;
+      return n ? `<td data-k="${k}"><a class="cell" data-r="${r}" data-k="${k}" href="${esc(buildJobsHref({ dept: [d], location: [c] }))}" aria-label="${esc(label(d))} in ${esc(c)}: ${n} jobs"><span class="count city-${k}${k === topK[r] ? " top" : ""}">${n}</span></a></td>` : `<td class="zero" data-k="${k}" aria-label="none">–</td>`;
     }).join("");
-    return `<tr data-name="${esc(label(d).toLowerCase())}"><th scope="row"><a class="spec" data-r="${r}" href="${esc(buildJobsHref({ dept: [d] }))}"><span class="spec-badge tone-${r % 6}" aria-hidden="true">${esc(label(d).charAt(0).toUpperCase())}</span><span class="spec-name">${esc(label(d))}<small class="spec-total">${num(dp.subTotals[r])} Openings</small></span></a></th><td><b>${num(dp.subTotals[r])}</b></td>${cells}</tr>`;
+    return `<tr data-row="${r}" data-name="${esc(label(d).toLowerCase())}"><th scope="row"><a class="spec" data-r="${r}" href="${esc(buildJobsHref({ dept: [d] }))}"><span class="spec-badge tone-${r % 6}" aria-hidden="true">${esc(label(d).charAt(0).toUpperCase())}</span><span class="spec-name">${esc(label(d))}<small class="spec-total">${num(dp.subTotals[r])} Openings</small></span></a></th><td><b>${num(dp.subTotals[r])}</b></td>${cells}<td data-other>${otherN(r) ? `<span class="count other">${otherN(r)}</span>` : `<span class="zero">–</span>`}</td></tr>`;
   }).join("");
   $("#dept-table").innerHTML = head + `<tbody>${body}</tbody>`;
   $("#dept-table-wrap").hidden = false;
   if (!document.getElementById("dept-swipe")) { const h = document.createElement("p"); h.id = "dept-swipe"; h.className = "swipe-hint"; h.textContent = "Swipe sideways to see all cities →"; $("#dept-table-wrap").after(h); }
+  if (!document.getElementById("dept-legend")) { const l = document.createElement("p"); l.id = "dept-legend"; l.className = "matrix-legend"; l.innerHTML = `<span class="count top">n</span> Top city for the specialisation <span class="zero">–</span> No openings`; $("#dept-table-wrap").after(l); }
+  setupSort(dp, otherN);
   setupStatus(dp, meta);
   setupSearch(dp);
   setupTips(dp);
@@ -42,7 +48,7 @@ function renderPage(meta) {
     const pills = dp.cities.map((c, k) => {
       const n = dp.counts[r * dp.cities.length + k] || 0;
       return n
-        ? `<a class="city-pill city-${k}" data-k="${k}" href="${esc(buildJobsHref({ dept: [d], location: [c] }))}" aria-label="${esc(label(d))} in ${esc(c)}: ${n} jobs"><span>${esc(c)}</span><b>${n}</b></a>`
+        ? `<a class="city-pill city-${k}${k === topK[r] ? " top" : ""}" data-k="${k}" href="${esc(buildJobsHref({ dept: [d], location: [c] }))}" aria-label="${esc(label(d))} in ${esc(c)}: ${n} jobs"><span>${esc(c)}</span><b>${n}</b></a>`
         : "";
     }).join("");
     return `<div class="dept-card" data-name="${esc(label(d).toLowerCase())}"><div class="dept-card__head"><a class="dept-card__name spec" href="${esc(buildJobsHref({ dept: [d] }))}"><span class="spec-badge tone-${r % 6}" aria-hidden="true">${esc(label(d).charAt(0).toUpperCase())}</span>${esc(label(d))}</a><span class="dept-card__total">${num(dp.subTotals[r])} Openings</span></div><div class="dept-card__grid">${pills}</div></div>`;
@@ -93,6 +99,28 @@ function setupStatus(dp, meta) {
   el.hidden = false;
 }
 
+/** Click a column heading to sort the rows (first click: biggest first; second: smallest first). */
+function setupSort(dp, otherN) {
+  const table = $("#dept-table");
+  const nC = dp.cities.length;
+  const val = (r, key) => key === "name" ? label(dp.subs[r]).toLowerCase() : key === "total" ? (dp.subTotals[r] || 0) : key === "other" ? otherN(r) : (dp.counts[r * nC + Number(key)] || 0);
+  table.querySelectorAll("thead th[data-sort]").forEach((th) => {
+    th.tabIndex = 0;
+    const go = () => {
+      const key = th.dataset.sort;
+      const dir = th.getAttribute("aria-sort") === "descending" ? "ascending" : "descending";
+      table.querySelectorAll("thead th").forEach((o) => o.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", dir);
+      const rows = [...table.querySelectorAll("tbody tr")];
+      const m = dir === "descending" ? -1 : 1;
+      rows.sort((a, b) => { const x = val(Number(a.dataset.row), key), y = val(Number(b.dataset.row), key); return (typeof x === "string" ? x.localeCompare(y) : x - y) * (key === "name" ? -m : m) || Number(a.dataset.row) - Number(b.dataset.row); });
+      const tb = table.querySelector("tbody"); rows.forEach((r) => tb.appendChild(r));
+    };
+    th.addEventListener("click", go);
+    th.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+
 function setupSearch(dp) {
   const input = $("#dept-q"), table = $("#dept-table");
   if (!input || !table) return;
@@ -103,7 +131,8 @@ function setupSearch(dp) {
     const cityHit = dp.cities.map((c) => !!q && c.toLowerCase().includes(q));
     const anyCity = cityHit.some(Boolean);
     let shown = 0;
-    table.querySelectorAll("tbody tr").forEach((tr, r) => {
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      const r = Number(tr.dataset.row);
       const nameHit = !q || tr.dataset.name.includes(q);
       const cityRow = anyCity && dp.cities.some((c, k) => cityHit[k] && (dp.counts[r * dp.cities.length + k] || 0) > 0);
       const show = nameHit || cityRow;
@@ -112,7 +141,7 @@ function setupSearch(dp) {
     const onlyCities = anyCity && ![...table.querySelectorAll("tbody tr")].some((tr) => !tr.hidden && tr.dataset.name.includes(q));
     table.querySelectorAll("[data-k]").forEach((el) => { el.hidden = onlyCities && !cityHit[Number(el.dataset.k)]; });
     document.querySelectorAll("#dept-cards .dept-card").forEach((card, r) => {
-      const tr = table.querySelectorAll("tbody tr")[r];
+      const tr = table.querySelector(`tbody tr[data-row="${r}"]`);
       card.hidden = tr ? tr.hidden : false;
       card.querySelectorAll("[data-k]").forEach((el) => { el.hidden = onlyCities && !cityHit[Number(el.dataset.k)]; });
     });
