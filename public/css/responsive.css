@@ -193,3 +193,16 @@ html.dark #results .job-card__dept, html.dark #saved .job-card__dept { backgroun
 }
 body[data-home] #latest .job-card__title { font-size: .98rem; line-height: 1.25; }
 body[data-home] #latest .job-card__link { padding: 1rem; }
+/* footer: compact, even columns, consistent text */
+.footer { margin-top: 2.5rem; }
+.footer__grid { padding-block: 2.2rem 1.8rem; gap: 2rem; }
+.footer__about { max-width: 22rem; font-size: .875rem; line-height: 1.55; }
+.footer__small { margin-top: .85rem; font-size: .85rem; color: var(--text-secondary); gap: .3rem; }
+.footer__small + .footer__small { margin-top: .3rem; }
+.footer__col { gap: .1rem; }
+.footer__col a, .footer__col button { min-height: 30px; }
+.footer__legal { padding: .9rem 1rem; }
+@media (min-width: 1024px) {
+  .footer__grid { grid-template-columns: 2fr 1fr 1fr 1fr; column-gap: 3rem; }
+}
+.footer a.footer__small { margin-top: .3rem !important; }

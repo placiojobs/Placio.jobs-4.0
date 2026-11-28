@@ -69,7 +69,6 @@ export const FOOTER_LINKS = {
     { href: "/departments/software-it", label: "Departments" },
     { href: "/saved-jobs", label: "Saved Jobs" },
     { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
   ],
   legal: [
     { href: "/privacy", label: "Privacy Policy" },
