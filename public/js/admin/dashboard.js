@@ -19,9 +19,11 @@ const bars = (names, counts, n = 8) => {
   return names.slice(0, n).map((name, i) => `<div style="margin-bottom:.6rem"><div class="kv" style="border:0;padding:0"><span>${esc(name)}</span><span>${counts[i]}</span></div><div class="bar"><i style="width:${Math.round((counts[i] / max) * 100)}%"></i></div></div>`).join("") || '<p class="muted">No data yet.</p>';
 };
 
+const lastmod = (ts) => { const d = new Date(Number(ts)); return Number.isNaN(d.getTime()) || !ts ? "" : `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>`; };
+
 function sitemapXml(entries) {
   const urls = ["/", "/jobs", ...DEPARTMENT_PAGES.map((d) => `/departments/${d.slug}`), "/about", "/contact", "/privacy", "/terms", "/cookies"].map((p) => `<url><loc>${SITE.url}${p}</loc></url>`);
-  const jobs = entries.map((e) => `<url><loc>${SITE.url}/jobs/${esc(e.slug)}</loc><changefreq>weekly</changefreq></url>`);
+  const jobs = entries.map((e) => `<url><loc>${SITE.url}/jobs/${esc(e.slug)}</loc>${lastmod(e.createdAt)}<changefreq>weekly</changefreq></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...jobs].join("\n")}\n</urlset>\n`;
 }
 

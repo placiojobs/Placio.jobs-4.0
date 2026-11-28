@@ -31,7 +31,8 @@ for (const f of files.filter((f) => /\.(js|mjs)$/.test(f) && !f.includes("vendor
 console.log("HTML (CSP-safe)");
 for (const f of files.filter((f) => f.endsWith(".html") && f.includes("public"))) {
   const t = fs.readFileSync(f, "utf8");
-  if (/<script(?![^>]*\bsrc=)[^>]*>[^<]/i.test(t)) bad(`${rel(f)}: inline <script>`);
+  // JSON-LD (type="application/ld+json") is data, never executed, so the CSP does not apply to it
+  if (/<script(?![^>]*\bsrc=)(?![^>]*type=["']application\/ld\+json["'])[^>]*>[^<]/i.test(t)) bad(`${rel(f)}: inline <script>`);
   if (/\son(click|load|error|submit|change|input)\s*=/i.test(t)) bad(`${rel(f)}: inline event handler`);
   if (/<link[^>]+href="https?:\/\/(?!placio\.co\.in)/i.test(t)) bad(`${rel(f)}: external stylesheet/link`);
 }

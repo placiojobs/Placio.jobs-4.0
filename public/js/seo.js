@@ -30,6 +30,7 @@ export function buildJobPostingSchema(job) {
     hiringOrganization: { "@type": "Organization", name: job.company },
     url: jobCanonicalUrl(job.slug),
   };
+  s.directApply = false; // people apply on the employer's own page, not on Placio
   if (job.createdAt) s.datePosted = new Date(job.createdAt).toISOString();
   if (job.location) s.jobLocation = { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location, addressCountry: "IN" } };
   if (job.type && job.type.toLowerCase() === "remote") {
